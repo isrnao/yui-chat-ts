@@ -51,6 +51,29 @@ describe('useSEO', () => {
       );
     });
 
+    it('does not write to the head when the dynamic SEO equals the build-time head', async () => {
+      const seo = {
+        title: 'ツーショットチャット',
+        description: '紹介文',
+        canonical: 'https://www.okiraku.chat/chat/2shot/',
+        ogImage: 'https://www.okiraku.chat/ogp.png',
+        jsonLd: [{ name: '２ショットチャット' }],
+      };
+      renderHook(() => useSEO(seo)).unmount();
+      const writes: MutationRecord[] = [];
+      const observer = new MutationObserver((records) => writes.push(...records));
+      observer.observe(document.head, {
+        attributes: true,
+        characterData: true,
+        childList: true,
+        subtree: true,
+      });
+      renderHook(() => useSEO(seo));
+      writes.push(...observer.takeRecords());
+      observer.disconnect();
+      expect(writes).toEqual([]);
+    });
+
     it('continues updating dynamic SEO even in a matching SSG document', () => {
       addSsgRoot('/chat/2shot/');
       const { rerender } = renderHook(({ title }) => useSEO({ title }), {
