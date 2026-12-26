@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import TopPage from './TopPage';
 import { RightColumn } from './components/RightColumn';
@@ -27,6 +27,26 @@ describe('<TopPage />', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 1, name: 'お気楽チャット' })).toBeInTheDocument();
     });
+  });
+
+  it('最新情報を部屋の一覧より前に出し、ツーショットチャットの再開を知らせる', async () => {
+    render(<TopPage />);
+
+    const heading = screen.getByRole('heading', { level: 2, name: 'チャットの最新情報' });
+    const roomList = screen.getByRole('heading', { level: 2, name: 'チャット' });
+    expect(heading.compareDocumentPosition(roomList)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
+    const [latest] = within(heading.closest('section')!).getAllByRole('listitem');
+    expect(latest).toHaveTextContent(
+      '２ショットチャットが復活しました。１：１のチャットです。up！'
+    );
+    expect(within(latest!).getByRole('link', { name: '２ショットチャット' })).toHaveAttribute(
+      'href',
+      '/chat/2shot/'
+    );
+
+    // 非同期の state 更新 (useRoomCounts) を flush する
+    await waitFor(() => expect(screen.getAllByText('0人').length).toBeGreaterThan(0));
   });
 
   it('maps every left-column room to its internal route', async () => {

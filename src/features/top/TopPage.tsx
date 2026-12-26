@@ -6,6 +6,7 @@ import {
   Header,
   LeftColumn,
   MainColumn,
+  NewsSection,
   RightColumn,
 } from './components';
 import { RoomCountContext } from './hooks/roomCountContext';
@@ -42,6 +43,7 @@ export default function TopPage() {
             <h2 className="text-[13px] font-bold text-blue-700">{intro.title}</h2>
             <p className="mt-1 leading-relaxed">{intro.body.join('')}</p>
           </section>
+          <NewsSection />
           {/* 出すのは失敗したときだけ。取得中の表示は SSG の HTML にも入り、取得が終わると消えて
               部屋の一覧を押し上げる（レイアウトシフト）ので出さない */}
           {countState.kind !== 'ready' && countState.kind !== 'loading' && (

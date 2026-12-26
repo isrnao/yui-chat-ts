@@ -101,6 +101,7 @@ src/
 │           ├── SectionTitle/        # h2 見出し（旧トップ共通）+ story
 │           ├── RoomAnchor/          # ルームリンク（外部/内部判定を内包）+ story
 │           ├── CountBadge/          # 参加人数バッジ + story
+│           ├── NewsSection/         # チャットの最新情報（紹介文の直下）+ story
 │           ├── LeftColumn/          # チャット一覧（RoomList を内包）+ story
 │           ├── MainColumn/          # ピックアップ + 紹介タグ / X share + story
 │           ├── RightColumn/         # サイドバー（タイムライン + ルール / 使い方）+ story
@@ -511,6 +512,7 @@ type Chat = {
 
 - ヘッダー上部の **ガイドメニュー** (`data.ts: guideMenu`) は label / iconKind / href を一元管理。FAQ / プロフィール作成は遷移先未整備のため当面コメントアウトで非表示。
 - ヘッダー下部の **セカンダリタブ** (`data.ts: tabNav`) は各タブが実ルートへ直接遷移し、「なりきりチャット」のみ `#pickup-narikiri` で `MainColumn` 内の h3 へジャンプ。
+- **チャットの最新情報** (`data.ts: news`) は運営からのお知らせ。スマホでは 3 カラムが縦に積まれるので、`NewsSection` はグリッドの外（紹介文の直下）に置く。新しいお知らせは先頭に足し、`isNew` で「up！」を付ける。アプリに出さない部屋（`getAppScope`）へのリンクを含むお知らせは `contracts/home.json` に入らない。
 - `MainColumn` 末尾の `#linkguide` セクションに、紹介リンクタグ用 textarea と X (Twitter) Web Intent ボタン (`https://x.com/intent/tweet?...`) を配置。
 - `RightColumn` の `@chat_a のつぶやき` には `TwitterTimeline` を埋め込み。`widgets.js` は `id="twitter-wjs"` で重複ロードを避け、`twttr.widgets.load()` で SPA 再マウント時にも再スキャン。
 - 表示コンポーネントは原則 `ComponentName/index.tsx` と `ComponentName.stories.tsx` を同じフォルダに置き、表示確認は Storybook / Chromatic で行います。`resolveCount` / `tones` のような非 UI 共通ロジックは `components/shared/` に分離します。

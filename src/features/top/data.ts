@@ -316,6 +316,8 @@ export type NewsPart =
 
 export type NewsItem = {
   parts: NewsPart[];
+  /** 末尾に「up！」を付ける。しばらくしたら外す */
+  isNew?: boolean;
 };
 
 /* 表示イメージ
@@ -324,6 +326,19 @@ export type NewsItem = {
 '高校生チャットで友達探し02にタマ(。^ω^。)さんが入室しました。',
 */
 export const news: NewsItem[] = [
+  {
+    parts: [
+      '2026.12.27：',
+      {
+        linkLabel: '２ショットチャット',
+        linkHref: buildChatRoomPath('2shot'),
+        roomId: '2shot',
+        roomType: 'chat',
+      },
+      'が復活しました。１：１のチャットです。',
+    ],
+    isNew: true,
+  },
   {
     parts: [
       '問い合わせは',

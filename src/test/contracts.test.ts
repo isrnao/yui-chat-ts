@@ -11,6 +11,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { getAppScope, type RoomId } from '@features/chat/rooms';
 import { buildContracts, FIXTURE_TIME_ZONE, parseThemeCss } from '../contracts/buildContracts';
 
 const ROOT = resolve(__dirname, '../..');
@@ -63,6 +64,15 @@ describe('Contracts', () => {
       cases: { expected: string }[];
     };
     expect(fixture.cases[0]!.expected).toBe('10/11(Sun) 20:10');
+  });
+
+  it('最新情報は、アプリに出さない部屋へのリンクを含まない', () => {
+    const { news } = JSON.parse(files['home.json']!) as {
+      news: { parts: { link?: { roomId: RoomId | null } }[] }[];
+    };
+    const roomIds = news.flatMap(({ parts }) => parts.flatMap(({ link }) => link?.roomId ?? []));
+    expect(roomIds).toContain('com_sb');
+    expect(roomIds.filter((id) => getAppScope(id) === 'web-only')).toEqual([]);
   });
 
   if (process.env.UPDATE_CONTRACTS === '1') {
