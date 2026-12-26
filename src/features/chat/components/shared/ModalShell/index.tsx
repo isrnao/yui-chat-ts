@@ -91,7 +91,9 @@ export default function ModalShell({
         event.preventDefault();
         onCancel();
       }}
-      onClose={() => {
+      onClose={(event) => {
+        // close は遅れて届く。閉じてすぐ開き直していたら（StrictMode の effect の二重実行など）何もしない
+        if (event.currentTarget.open) return;
         // ブラウザが自分で閉じた（繰り返しの Esc など）なら、呼び出し側の open も戻す
         if (open) onCancel();
         restoreFocus();
