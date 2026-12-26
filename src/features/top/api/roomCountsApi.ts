@@ -1,9 +1,4 @@
-import {
-  getListableRoomIds,
-  TWO_SHOT_CHAT_ENABLED,
-  TWO_SHOT_ROOM_ID,
-  type RoomId,
-} from '@features/chat/rooms';
+import { getListableRoomIds, TWO_SHOT_ROOM_ID, type RoomId } from '@features/chat/rooms';
 
 /** 直近の参加者カウントを返す辞書型 (未取得のルームはキーに存在しない) */
 export type RoomCountMap = Partial<Record<RoomId, number>>;
@@ -11,13 +6,10 @@ export type RoomCountMap = Partial<Record<RoomId, number>>;
 /**
  * 公開ログ（`chats`）の発言者で数える部屋。ツーショットチャットの会話は `chats` に入らないので、
  * `2shot` は席に着いている人数（two_shot_lobby()）で数え、公開ログに残る過去の発言では数えない
- * （.kiro/specs/two-shot-chat Requirement 16.1）。ツーショットチャットを止めている間は `2shot` も通常の部屋なので、
- * ほかの部屋と同じく公開ログで数える
+ * （.kiro/specs/two-shot-chat Requirement 16.1）。
  */
 function getPublicCountRoomIds(): RoomId[] {
-  return TWO_SHOT_CHAT_ENABLED
-    ? getListableRoomIds().filter((id) => id !== TWO_SHOT_ROOM_ID)
-    : [...getListableRoomIds()];
+  return getListableRoomIds().filter((id) => id !== TWO_SHOT_ROOM_ID);
 }
 
 /** Supabase 環境変数が不足している等で実行できない状況かを判定する */
@@ -29,11 +21,6 @@ function isSupabaseConfigured(): boolean {
   return Boolean(url && key);
 }
 
-/**
- * PostgREST の RPC を素の fetch で呼ぶ。Supabase のクライアント（shared/supabaseClient.ts、vendor-supabase チャンク
- * 約 21 kB gz）を使わないのは、この問い合わせのためにトップページへライブラリを載せないため
- * (.kiro/specs/top-and-transition-performance Requirement 3)。
- */
 /** 参加人数の RPC（supabase/migrations/20260923000000_room_participant_counts.sql） */
 export function buildRoomCountsRpcUrl(baseUrl: string): string {
   return `${baseUrl.replace(/\/$/, '')}/rest/v1/rpc/room_participant_counts`;
@@ -82,6 +69,12 @@ export type RoomCountResult = {
   asOf?: number;
 };
 type Read<T> = { ok: true; value: T } | { ok: false };
+
+/**
+ * PostgREST の RPC を素の fetch で呼ぶ。Supabase のクライアント（shared/supabaseClient.ts、vendor-supabase チャンク
+ * 約 21 kB gz）を使わないのは、この問い合わせのためにトップページへライブラリを載せないため
+ * (.kiro/specs/top-and-transition-performance Requirement 3)。
+ */
 async function read<T>(
   url: string,
   headers: Record<string, string>,
@@ -140,15 +133,13 @@ export async function fetchRoomCountsResult(
       parseCounts,
       signal
     ),
-    TWO_SHOT_CHAT_ENABLED
-      ? read(buildTwoShotLobbyUrl(baseUrl), headers, {}, countTwoShotSeats, signal)
-      : Promise.resolve({ ok: true, value: 0 } as const),
+    read(buildTwoShotLobbyUrl(baseUrl), headers, {}, countTwoShotSeats, signal),
   ]);
   const failedRooms: RoomId[] = publicRead.ok ? [] : getPublicCountRoomIds();
-  if (!seats.ok && TWO_SHOT_CHAT_ENABLED) failedRooms.push(TWO_SHOT_ROOM_ID);
+  if (!seats.ok) failedRooms.push(TWO_SHOT_ROOM_ID);
   const counts = publicRead.ok ? publicRead.value : {};
-  if (seats.ok && TWO_SHOT_CHAT_ENABLED && seats.value > 0) counts[TWO_SHOT_ROOM_ID] = seats.value;
-  const anySuccess = publicRead.ok || (TWO_SHOT_CHAT_ENABLED && seats.ok);
+  if (seats.ok && seats.value > 0) counts[TWO_SHOT_ROOM_ID] = seats.value;
+  const anySuccess = publicRead.ok || seats.ok;
   return {
     kind: failedRooms.length === 0 ? 'ready' : anySuccess ? 'partial' : 'failed',
     counts,

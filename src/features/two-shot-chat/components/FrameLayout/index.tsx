@@ -47,7 +47,7 @@ export default function FrameLayout({
 }) {
   const paneId = useId();
   const [geometry, setGeometry] = useState({ height: 0, bar: BORDER });
-  const rootRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLElement>(null);
   // ドラッグを始めたときの上ペインの高さ（px）
   const dragStartTop = useRef(0);
   // 上ペインの割合（0〜1）。動かす前は null で、初期の割合で描く

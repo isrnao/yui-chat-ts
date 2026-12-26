@@ -3,7 +3,7 @@ import '../../styles/two-shot.css';
 
 /**
  * ツーショットチャットのスコープ。この中だけサイト共通のリセットを打ち消し、原作と同じブラウザ既定の見た目に戻す
- * （styles/two-shot.css）。フレームの画面とページ全体のお知らせの両方がこれを根にする。
+ * （styles/two-shot.css）。フレームの画面とページ全体のお知らせの両方がこれを根にするので、ほかの画面と同じく <main> にする。
  */
 export default function TwoShotScope({
   className,
@@ -13,12 +13,12 @@ export default function TwoShotScope({
 }: {
   className: string;
   style?: CSSProperties;
-  ref?: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLElement>;
   children: ReactNode;
 }) {
   return (
-    <div ref={ref} className={`two-shot-scope ${className}`} style={style}>
+    <main ref={ref} className={`two-shot-scope ${className}`} style={style}>
       {children}
-    </div>
+    </main>
   );
 }

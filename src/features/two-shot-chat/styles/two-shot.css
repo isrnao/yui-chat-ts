@@ -71,6 +71,14 @@
   }
 }
 
+/* JS なしでは、別名の入口（/chanari/2shot/）の <noscript> のリンクが上に出る。覆い隠さないよう、その下に置く */
+@media (scripting: none) {
+  .two-shot-scope.ts-frames {
+    position: static;
+    height: 100vh;
+  }
+}
+
 /* 待合室の <frameset rows="245,*" border=0>: 上は固定の高さで、境界線がない（動かせない） */
 .two-shot-scope.ts-frames.ts-frames-fixed {
   grid-template-rows: var(--ts-top-px) minmax(0, 1fr);
@@ -223,11 +231,14 @@
   padding: 0;
   margin: 0;
 }
-.two-shot-scope .ts-sex-options legend {
+/* 上の all: revert が Tailwind の sr-only も打ち消すので、スコープの中で定義し直す */
+.two-shot-scope .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .two-shot-scope .ts-auto-options legend {
   float: left;

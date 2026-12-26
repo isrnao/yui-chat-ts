@@ -6,13 +6,6 @@ import App from './App';
 import { preloadRoute } from './routes/routeLoaders';
 import { render, renderToHtml } from './entry-server';
 
-// ツーショットチャットは hotfix で一時的に止めている（rooms.ts の TWO_SHOT_CHAT_ENABLED）。
-// このファイルは再開したときの動作を確かめるので、有効にして動かす。止めている間の動作は twoShotDisabled.test.tsx
-vi.mock('@features/chat/rooms', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@features/chat/rooms')>()),
-  TWO_SHOT_CHAT_ENABLED: true,
-}));
-
 vi.mock('@features/top/api/roomCountsApi', () => ({
   fetchRoomCountsResult: vi
     .fn()
@@ -101,7 +94,7 @@ describe('SSG + hydrateRoot', { timeout: 30_000 }, () => {
     expect(warnings).toEqual([]);
   });
 
-  it.each(['/chat/superbeginner', '/chanari/durarara'])(
+  it.each(['/chat/superbeginner', '/chanari/durarara', '/chat/2shot/'])(
     '%s の初期HTMLは入力可能で、送信ボタンだけ無効になっている',
     async (pathname) => {
       const markup = await render(pathname);

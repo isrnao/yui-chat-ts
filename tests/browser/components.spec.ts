@@ -139,9 +139,7 @@ test('top counts distinguish failure from zero and readonly allows partial selec
   ).toBe(6);
 });
 
-test('disabled-route two-shot components preserve confirmation and radio keyboard rules', async ({
-  page,
-}) => {
+test('two-shot components preserve confirmation and radio keyboard rules', async ({ page }) => {
   await page.goto('/tests/browser/fixtures/components.html?two-shot=1');
   await page.getByRole('button', { name: '閉鎖', exact: true }).click();
   const dialog = page.getByRole('alertdialog');

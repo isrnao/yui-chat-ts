@@ -1,6 +1,7 @@
 import { startTransition, useEffect, useLayoutEffect, useEffectEvent, useRef } from 'react';
 import type { Sex } from '../../../../../supabase/functions/two-shot/rules.ts';
 import { NAME_MAX } from '../../../../../supabase/functions/two-shot/rules.ts';
+import { useHydrated } from '@shared/hooks/useHydrated';
 import { TWO_SHOT_CONFIG } from '../../config';
 import SexLabel from '../SexLabel';
 
@@ -30,6 +31,9 @@ function focusOnMount(element: HTMLInputElement | null) {
  * FormData を渡す。<form action> にしないのは、Action の完了後に React がフォームをリセットし、満室で一覧に
  * 戻ったときなどに選んだ部屋が初期値に戻ってしまうため。旧お気楽チャットには「開設」がないので、入室は
  * いつも make = false で送る（空室に入れば待機中の管制者になる）。
+ *
+ * 〔入室〕は hydration が済むまで押せない（ほかの入室フォームと同じ）。先に押すとブラウザが GET で送信し、
+ * 名前とプロフィールが URL に載る。
  */
 export default function EntryForm({
   isPending = false,
@@ -44,6 +48,7 @@ export default function EntryForm({
   action: (formData: FormData) => void | Promise<void>;
   homeHref: string;
 }) {
+  const hydrated = useHydrated();
   const nameRef = useRef<HTMLInputElement>(null);
   const profileRef = useRef<HTMLInputElement>(null);
   const preserve = useEffectEvent(() => {
@@ -132,7 +137,7 @@ export default function EntryForm({
             </option>
           ))}
         </select>{' '}
-        <input disabled={isPending} type="submit" value="入室" />{' '}
+        <input disabled={!hydrated || isPending} type="submit" value="入室" />{' '}
         <label>
           <input
             disabled={isPending}

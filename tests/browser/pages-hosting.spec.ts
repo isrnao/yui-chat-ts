@@ -11,10 +11,12 @@ test.beforeEach(async ({ context, page }) => {
   );
 });
 
+const roomEntry = { name: 'おなまえ', submit: 'チャットに参加する' };
 const aliases = [
-  { path: '/chat/', target: '/chat/superbeginner/' },
-  { path: '/chanari/', target: '/chanari/superbeginner/' },
-  { path: '/chanari/all/', target: '/chat/all/' },
+  { path: '/chat/', target: '/chat/superbeginner/', ...roomEntry },
+  { path: '/chanari/', target: '/chanari/superbeginner/', ...roomEntry },
+  { path: '/chanari/all/', target: '/chat/all/', ...roomEntry },
+  { path: '/chanari/2shot/', target: '/chat/2shot/', name: 'ハンドルネーム', submit: '入室' },
 ];
 
 test('canonical static pages return HTTP 200 with matching SSG and SEO', async ({ request }) => {
@@ -67,9 +69,7 @@ for (const alias of aliases) {
     await page.goto(alias.path + suffix);
     const expected = `http://127.0.0.1:4181${alias.target}${suffix}`;
     await expect(page).toHaveURL(expected);
-    await expect(
-      page.getByRole('button', { name: 'チャットに参加する', exact: true })
-    ).toBeEnabled();
+    await expect(page.getByRole('button', { name: alias.submit, exact: true })).toBeEnabled();
     expect(await page.evaluate(() => history.state)).toEqual({ restored: true });
     await page.reload();
     await expect(page).toHaveURL(expected);
@@ -103,10 +103,8 @@ test.describe('JavaScript disabled', () => {
   for (const alias of aliases) {
     test(`${alias.path} keeps readable entry HTML and a real canonical link`, async ({ page }) => {
       await page.goto(alias.path + '?utm_source=campaign#latest');
-      await expect(page.getByRole('textbox', { name: 'おなまえ', exact: true })).toBeEditable();
-      await expect(
-        page.getByRole('button', { name: 'チャットに参加する', exact: true })
-      ).toBeDisabled();
+      await expect(page.getByRole('textbox', { name: alias.name, exact: true })).toBeEditable();
+      await expect(page.getByRole('button', { name: alias.submit, exact: true })).toBeDisabled();
       await expect(page).toHaveURL(`http://127.0.0.1:4181${alias.path}?utm_source=campaign#latest`);
       const link = page.getByRole('link', { name: '部屋の入口へ', exact: true });
       await expect(link).toHaveAttribute('href', alias.target);

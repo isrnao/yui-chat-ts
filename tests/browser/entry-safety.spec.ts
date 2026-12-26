@@ -10,8 +10,9 @@ async function blockTelemetry(context: BrowserContext) {
 test.beforeEach(async ({ context }) => blockTelemetry(context));
 
 const cases = [
-  { path: '/chat/superbeginner/', name: 'おなまえ' },
+  { path: '/chat/superbeginner/', name: 'おなまえ', other: 'E-Mail/URL' },
   { path: '/chanari/superbeginner/', name: 'おなまえ' },
+  { path: '/chat/2shot/', name: 'ハンドルネーム', other: '待機用プロフィール' },
 ];
 
 for (const entry of cases) {
@@ -38,9 +39,9 @@ for (const entry of cases) {
         await page.goto(url);
         const name = page.getByRole('textbox', { name: entry.name, exact: true });
         await name.fill('先行入力');
-        if (entry.path.startsWith('/chat/'))
+        if (entry.other)
           await page
-            .getByRole('textbox', { name: 'E-Mail/URL', exact: true })
+            .getByRole('textbox', { name: entry.other, exact: true })
             .fill('early@example.invalid');
         const submit = page.locator('form [type="submit"]').first();
         await expect(submit).toBeDisabled();
