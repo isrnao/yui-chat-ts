@@ -1,5 +1,5 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import {
   applyCommand,
   emptyRoomState,
@@ -219,6 +219,16 @@ describe('RoomList', () => {
   // レイアウト用の外側の表を除き、一覧の表の見出し行より下だけを見る
   const rows = () =>
     within(document.querySelector<HTMLElement>('.ts-list')!).getAllByRole('row').slice(1);
+
+  it('取得の結果は、失敗だけを画面に見せ、成功は読み上げだけにする（取得後に表が動かないように）', () => {
+    setup({ lobby: { kind: 'loaded', rows: {} } });
+    expect(screen.getByRole('status')).toHaveTextContent('空室状況を更新しました。');
+    expect(screen.getByRole('status')).toHaveClass('sr-only');
+    cleanup();
+    setup({ lobby: { kind: 'error' } });
+    expect(screen.getByRole('status')).toHaveTextContent('空室状況を取得できませんでした。');
+    expect(screen.getByRole('status')).not.toHaveClass('sr-only');
+  });
 
   it('取得前は部屋名だけで、状態などの欄は空', () => {
     setup();

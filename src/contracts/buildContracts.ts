@@ -955,11 +955,18 @@ function home() {
     sectionTitles,
     guideMenu: guideMenu.map((item) => ({ ...linkOf(item), iconKind: item.iconKind })),
     tabs: tabNav.map(linkOf),
-    news: news.map((item) => ({
-      parts: item.parts.map((part) =>
-        typeof part === 'string' ? { text: part } : { link: linkOf(part) }
-      ),
-    })),
+    // アプリに出さない部屋（getAppScope）のお知らせは渡さない。アプリは最新情報を部屋で絞り込まない
+    news: news
+      .filter((item) =>
+        item.parts.every(
+          (part) => typeof part === 'string' || !part.roomId || getAppScope(part.roomId) === 'all'
+        )
+      )
+      .map((item) => ({
+        parts: item.parts.map((part) =>
+          typeof part === 'string' ? { text: part } : { link: linkOf(part) }
+        ),
+      })),
     pickupGroups: pickupGroups.map((group) => ({
       title: group.title,
       note: group.note,

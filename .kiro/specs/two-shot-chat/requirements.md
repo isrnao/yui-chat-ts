@@ -508,13 +508,13 @@ Oracle はリポジトリの外に置く。
 
 設計は [design.md](./design.md) の同日節を参照する。
 
-### Requirement 19: 停止中の専用画面のネイティブ操作（R6）
+### Requirement 19: 専用画面のネイティブ操作（R6）
 
 **User Story:** 利用者として、ツーショットチャットの専用画面を原作どおりの流れのまま、キーボードやタッチでも迷わず操作したい。誤操作で部屋を閉じたり相手を退室させたりしないため。
 
 #### Acceptance Criteria
 
-1. THE Two_Shot_Page SHALL 公開停止 flag（`TWO_SHOT_CHAT_ENABLED`）を false のまま維持する
+1. THE Two_Shot_Page SHALL `/chat/2shot/` で常に公開する（2026-10-06 から公開停止 flag で止めていたが、2026-12-25 に再開し、flag と停止中の分岐を削除した）
 2. WHEN 利用者が閉鎖・相手を退室・退室を押す, THE Chat_Form SHALL 共通 dialog で具体的な文言を確認し、取消 button に初期 focus を置く
 3. WHEN 利用者が確認 dialog で実行を確定する, THE Chat_Form SHALL 確定した操作だけを一回 Reducer に渡す
 4. THE Two_Shot_Page SHALL seat・token・terminal・入室 pending token と、原作の E1 などの通知の流れを維持する
@@ -529,4 +529,5 @@ Oracle はリポジトリの外に置く。
 13. WHERE ポインターが coarse である, THE Frame_Layout SHALL 境界線を 24px にし、WHERE 画面の高さが 240px 以下である, THE Frame_Layout SHALL ペインを縦に積んでスクロールさせる
 14. THE Two_Shot_Page SHALL 専用の all: revert から共通の native dialog を除外し、focus と forced colors の見た目を専用スコープで明示する
 15. WHEN Notice_Page を表示する, THE Notice_Page SHALL 見出しに focus を移す
-16. WHEN Room_List を更新する, THE Room_List SHALL 短い status だけを通知する
+16. WHEN Room_List を更新する, THE Room_List SHALL 短い status だけを通知する。画面に見せるのは失敗のときだけとし、成功は支援技術にだけ伝える
+17. WHILE hydration が済んでいない, THE Entry_Form SHALL 〔入室〕を disabled にし、ブラウザの GET 送信で名前とプロフィールが URL に載らないようにする

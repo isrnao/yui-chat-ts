@@ -44,6 +44,16 @@ function openDialog() {
 }
 
 describe('ModalShell', () => {
+  // ブラウザの close イベントは遅れて届く。StrictMode の effect の二重実行（閉じてすぐ開き直す）で窓が消えないようにする
+  it('開き直した後に遅れて届いた close では onCancel を呼ばない', () => {
+    const onCancel = vi.fn();
+    render(<Page onCancel={onCancel} />);
+    openDialog();
+    fireEvent(screen.getByRole('dialog'), new Event('close'));
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
   it('open で showModal() し、安全な取消ボタンにフォーカスする', () => {
     render(<Page />);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

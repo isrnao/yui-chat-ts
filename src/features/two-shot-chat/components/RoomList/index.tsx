@@ -129,7 +129,8 @@ export default function RoomList({
           〕
         </>
       )}
-      <span role="status">
+      {/* 見せるのは失敗だけ。成功は読み上げだけにする（取得後に行が増えて、下の表が動くため） */}
+      <span role="status" className={lobby.kind === 'error' ? undefined : 'sr-only'}>
         {lobby.kind === 'error'
           ? '空室状況を取得できませんでした。手動更新で再試行できます。'
           : lobby.kind === 'loaded'

@@ -45,6 +45,7 @@ function inferImageMimeType(imageUrl: string): string | null {
 /**
  * 指定のセレクタにマッチする `<meta>` / `<link>` の属性を更新する。
  * 存在しない場合は head 末尾に作成する（OGP/Twitter Card 用 fallback）。
+ * 値が同じなら書かない（動的SEOの画面でも、SSG した head と同じ間は head に触れない）。
  */
 function upsertMeta(selector: string, create: () => HTMLElement, attr: string, value: string) {
   let el = document.querySelector(selector);
@@ -52,7 +53,7 @@ function upsertMeta(selector: string, create: () => HTMLElement, attr: string, v
     el = create();
     document.head.appendChild(el);
   }
-  el.setAttribute(attr, value);
+  if (el.getAttribute(attr) !== value) el.setAttribute(attr, value);
 }
 
 export const useSEO = (options: UseSEOOptions = {}) => {
@@ -71,7 +72,7 @@ export const useSEO = (options: UseSEOOptions = {}) => {
 
     // タイトルの設定
     if (options.title) {
-      document.title = options.title;
+      if (document.title !== options.title) document.title = options.title;
       // OGP / Twitter title もタイトル変更に追従させる
       upsertMeta(
         'meta[property="og:title"]',
@@ -223,7 +224,7 @@ export const useSEO = (options: UseSEOOptions = {}) => {
         script.setAttribute('data-page-jsonld', '');
         document.head.appendChild(script);
       }
-      script.textContent = jsonLdJson;
+      if (script.textContent !== jsonLdJson) script.textContent = jsonLdJson;
     } else {
       // jsonLd を渡さないページ (トップ / NotFound 等) では前ページの
       // 構造化データが残らないよう削除する (SPA 内遷移のメタ残留対策)

@@ -20,6 +20,32 @@ const AUTO_LABELS: Record<AutoSeconds, string> = {
   30: '自動(30秒)',
 };
 
+type Confirmation = 'close' | 'kick' | 'leave';
+
+/** 確認の窓を開くボタン（閉鎖・相手を退室・退室） */
+function ConfirmButton({
+  value,
+  disabled,
+  onAsk,
+}: {
+  value: string;
+  disabled: boolean;
+  onAsk: () => void;
+}) {
+  return (
+    <input
+      type="button"
+      value={value}
+      disabled={disabled}
+      onClick={(event) => {
+        // Safari はクリックでボタンへフォーカスしない。閉じた後にここへ戻れるようにする
+        event.currentTarget.focus();
+        onAsk();
+      }}
+    />
+  );
+}
+
 /**
  * 入室後の入力画面（原作の action=ChatForm）。research.md §3.3
  *
@@ -57,7 +83,7 @@ export default function ChatForm({
   onKick: () => void;
   onLeave: () => void;
 }) {
-  const [confirmation, setConfirmation] = useState<'close' | 'kick' | 'leave' | null>(null);
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const displayConfirmation = useRetainedValue(confirmation);
   const armed = useRef(false);
   const titleId = useId();
@@ -66,6 +92,11 @@ export default function ChatForm({
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useLayoutEffect(() => focusOnMount(inputRef.current), []);
+
+  const ask = (kind: Confirmation) => {
+    armed.current = true;
+    setConfirmation(kind);
+  };
 
   // 原作の Reload(): 発言欄を空にして、その時点の自動更新の設定で取り直す
   const reload = () => {
@@ -104,47 +135,26 @@ export default function ChatForm({
             {seat === 0 ? (
               <>
                 <td className="ts-center">
-                  <input
-                    type="button"
+                  <ConfirmButton
                     value=" 閉鎖 "
                     disabled={isPending || terminal}
-                    onClick={(event) => {
-                      if (isPending) return;
-                      armed.current = true;
-                      // Safari はクリックでボタンへフォーカスしない。閉じた後にここへ戻れるようにする
-                      event.currentTarget.focus();
-                      setConfirmation('close');
-                    }}
+                    onAsk={() => ask('close')}
                   />
                 </td>
                 <td className="ts-center">
-                  <input
-                    type="button"
+                  <ConfirmButton
                     value="相手を退室"
                     disabled={isPending || terminal}
-                    onClick={(event) => {
-                      if (isPending) return;
-                      armed.current = true;
-                      // Safari はクリックでボタンへフォーカスしない。閉じた後にここへ戻れるようにする
-                      event.currentTarget.focus();
-                      setConfirmation('kick');
-                    }}
+                    onAsk={() => ask('kick')}
                   />
                 </td>
               </>
             ) : (
               <td className="ts-center" colSpan={2}>
-                <input
-                  type="button"
+                <ConfirmButton
                   value=" 退室 "
                   disabled={isPending || terminal}
-                  onClick={(event) => {
-                    if (isPending) return;
-                    armed.current = true;
-                    // Safari はクリックでボタンへフォーカスしない。閉じた後にここへ戻れるようにする
-                    event.currentTarget.focus();
-                    setConfirmation('leave');
-                  }}
+                  onAsk={() => ask('leave')}
                 />
               </td>
             )}

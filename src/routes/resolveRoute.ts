@@ -59,7 +59,7 @@ export function getSsgPathname(pathname: string): string | null {
   }
 }
 
-/** 静的入口が必要な既知のredirectだけを列挙。専用2shotの停止中は別名にしない。 */
+/** 静的入口が必要な既知のredirectだけを列挙する。 */
 export function getStaticAliases(): { pathname: string; target: string }[] {
   const base = import.meta.env.BASE_URL;
   return ['chat/', 'chanari/', 'chanari/all/', 'chanari/2shot/'].flatMap((suffix) => {

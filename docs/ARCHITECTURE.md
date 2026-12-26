@@ -101,6 +101,7 @@ src/
 │           ├── SectionTitle/        # h2 見出し（旧トップ共通）+ story
 │           ├── RoomAnchor/          # ルームリンク（外部/内部判定を内包）+ story
 │           ├── CountBadge/          # 参加人数バッジ + story
+│           ├── NewsSection/         # チャットの最新情報（紹介文の直下）+ story
 │           ├── LeftColumn/          # チャット一覧（RoomList を内包）+ story
 │           ├── MainColumn/          # ピックアップ + 紹介タグ / X share + story
 │           ├── RightColumn/         # サイドバー（タイムライン + ルール / 使い方）+ story
@@ -214,7 +215,7 @@ type ChanariRouteMatch =
 
 `App.tsx`は現在文書のルート解決とURL正規化を担当します。内部移動は実リンクによるMPAの文書遷移であり、ルーティングstateとpopstate監視は持ちません。正規化時はhistory.state・query/hashを保持します。初期表示のトップだけを静的importし、`ChatRoute`、`AllRoomsRoute`、`ChanariRoute`、`NotFoundRoute`は`routeLoaders`経由でroute単位に`React.lazy`化しています。SSG済みURLでは対象route chunkをpreloadしてから、共有ルート規則で`data-ssg-path`と現在URLを照合します。同じ既知画面だけをhydrateし、別画面・未知ルート・マーカー欠落はcreateRootで描きます。
 
-静的ページのuseSEOには描画する画面のssgPathnameを渡します。data-ssg/data-ssg-pathが一致する文書では、ビルド済みheadを使用してDOMの重複更新を省きます。Chanariの識別子はChanariのパスであり、通常チャットへ向けるcanonicalとは別です。開発時・誤HTML配信・旧マーカー欠落では従来のruntime補正を行います。専用2shotのsessionに応じた動的SEOとNotFoundの更新は継続します。
+静的ページのuseSEOには描画する画面のssgPathnameを渡します。data-ssg/data-ssg-pathが一致する文書では、ビルド済みheadを使用してDOMの重複更新を省きます。Chanariの識別子はChanariのパスであり、通常チャットへ向けるcanonicalとは別です。開発時・誤HTML配信・旧マーカー欠落では従来のruntime補正を行います。専用2shotのsessionに応じた動的SEOとNotFoundの更新は継続します。動的SEOでも、値がSSGのheadと同じ間はDOMへ書き込みません。
 
 WP4では最新mainとWP2cまでを固定lab条件で48サンプル比較し、追加のHydration範囲分割は見送りました。入力可能時刻・submit有効化・Realtime完了を区別し、実ユーザーINPや実機の結果に読み替えません。採否と再現条件は[WEB_PLATFORM_PERFORMANCE.md](WEB_PLATFORM_PERFORMANCE.md)に記録します。
 
@@ -290,7 +291,7 @@ mergeChat(newChat)
 
 ### 5.3 初期読み込みフロー
 
-通常・Chanariの入室フォームはSSG時点で送信ボタンをdisabledにし、入力欄は編集可能に保ちます。`useEntrySubmission`は各フォームのhydration中にはfalse、クライアント描画ではtrueを返し、layout effectで取り込んだ先行入力と保存設定を反映してから送信を解禁します。submit handlerも未準備・pending・同一tickの二重送信を拒否します。追加のJavaScript有効化ヘルプは表示しません（2026-10-13のユーザー指定）。JSが使えない場合も部屋の静的説明と入力欄を表示し、送信不可の状態を維持します。
+通常・Chanari・専用2shotの入室フォームはSSG時点で送信ボタンをdisabledにし、入力欄は編集可能に保ちます。`useHydrated`（通常・Chanariは`useEntrySubmission`経由）は各フォームのhydration中にはfalse、クライアント描画ではtrueを返し、layout effectで取り込んだ先行入力と保存設定を反映してから送信を解禁します。submit handlerも未準備・pending・同一tickの二重送信を拒否します。追加のJavaScript有効化ヘルプは表示しません（2026-10-13のユーザー指定）。JSが使えない場合も部屋の静的説明と入力欄を表示し、送信不可の状態を維持します。
 
 ```
 ChatRoute マウント
@@ -511,6 +512,7 @@ type Chat = {
 
 - ヘッダー上部の **ガイドメニュー** (`data.ts: guideMenu`) は label / iconKind / href を一元管理。FAQ / プロフィール作成は遷移先未整備のため当面コメントアウトで非表示。
 - ヘッダー下部の **セカンダリタブ** (`data.ts: tabNav`) は各タブが実ルートへ直接遷移し、「なりきりチャット」のみ `#pickup-narikiri` で `MainColumn` 内の h3 へジャンプ。
+- **チャットの最新情報** (`data.ts: news`) は運営からのお知らせ。スマホでは 3 カラムが縦に積まれるので、`NewsSection` はグリッドの外（紹介文の直下）に置く。新しいお知らせは先頭に足し、`isNew` で「up！」を付ける。アプリに出さない部屋（`getAppScope`）へのリンクを含むお知らせは `contracts/home.json` に入らない。
 - `MainColumn` 末尾の `#linkguide` セクションに、紹介リンクタグ用 textarea と X (Twitter) Web Intent ボタン (`https://x.com/intent/tweet?...`) を配置。
 - `RightColumn` の `@chat_a のつぶやき` には `TwitterTimeline` を埋め込み。`widgets.js` は `id="twitter-wjs"` で重複ロードを避け、`twttr.widgets.load()` で SPA 再マウント時にも再スキャン。
 - 表示コンポーネントは原則 `ComponentName/index.tsx` と `ComponentName.stories.tsx` を同じフォルダに置き、表示確認は Storybook / Chromatic で行います。`resolveCount` / `tones` のような非 UI 共通ロジックは `components/shared/` に分離します。
@@ -689,7 +691,7 @@ jobs:
 
 ### 14.2 GitHub Pagesの静的MPA配信
 
-正規URLの164 SSGに加え、共有ルート規則で求めた既知別名（現在3件）へ移動先と同じSSG/headを生成します。別名はhydrate後にquery/hash/history.stateを保持して正規化し、JSなしでも部屋本文と正規入口リンクを配信します。未知URLは本文・実リンク・noindexのあるstatic 404.htmlをHTTP404で返し、トップへのSPA復元は行いません。専用2shot停止中は通常の部屋を維持します。
+正規URLの163 SSGに加え、共有ルート規則で求めた既知別名（現在4件）へ移動先と同じSSG/headを生成します。別名はhydrate後にquery/hash/history.stateを保持して正規化し、JSなしでも部屋本文と正規入口リンクを配信します。未知URLは本文・実リンク・noindexのあるstatic 404.htmlをHTTP404で返し、トップへのSPA復元は行いません。`/chanari/2shot/`は`/chat/2shot/`の別名です。
 
 配信の自動検証はtests/browser/fixtures/pages-server.jsでdirectory index、slash 301、static 404を再現します。Vite previewのfallback成功をPages確認に代用しません。公開後の実ホスト確認は別に記録します。
 

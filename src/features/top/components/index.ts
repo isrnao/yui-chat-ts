@@ -13,6 +13,7 @@ export {
 } from './Header';
 export { LeftColumn } from './LeftColumn';
 export { MainColumn } from './MainColumn';
+export { NewsSection } from './NewsSection';
 export { RightColumn } from './RightColumn';
 export { RoomAnchor } from './RoomAnchor';
 export { SectionTitle } from './SectionTitle';
