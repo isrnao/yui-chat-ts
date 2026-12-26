@@ -214,7 +214,7 @@ type ChanariRouteMatch =
 
 `App.tsx`は現在文書のルート解決とURL正規化を担当します。内部移動は実リンクによるMPAの文書遷移であり、ルーティングstateとpopstate監視は持ちません。正規化時はhistory.state・query/hashを保持します。初期表示のトップだけを静的importし、`ChatRoute`、`AllRoomsRoute`、`ChanariRoute`、`NotFoundRoute`は`routeLoaders`経由でroute単位に`React.lazy`化しています。SSG済みURLでは対象route chunkをpreloadしてから、共有ルート規則で`data-ssg-path`と現在URLを照合します。同じ既知画面だけをhydrateし、別画面・未知ルート・マーカー欠落はcreateRootで描きます。
 
-静的ページのuseSEOには描画する画面のssgPathnameを渡します。data-ssg/data-ssg-pathが一致する文書では、ビルド済みheadを使用してDOMの重複更新を省きます。Chanariの識別子はChanariのパスであり、通常チャットへ向けるcanonicalとは別です。開発時・誤HTML配信・旧マーカー欠落では従来のruntime補正を行います。専用2shotのsessionに応じた動的SEOとNotFoundの更新は継続します。
+静的ページのuseSEOには描画する画面のssgPathnameを渡します。data-ssg/data-ssg-pathが一致する文書では、ビルド済みheadを使用してDOMの重複更新を省きます。Chanariの識別子はChanariのパスであり、通常チャットへ向けるcanonicalとは別です。開発時・誤HTML配信・旧マーカー欠落では従来のruntime補正を行います。専用2shotのsessionに応じた動的SEOとNotFoundの更新は継続します。動的SEOでも、値がSSGのheadと同じ間はDOMへ書き込みません。
 
 WP4では最新mainとWP2cまでを固定lab条件で48サンプル比較し、追加のHydration範囲分割は見送りました。入力可能時刻・submit有効化・Realtime完了を区別し、実ユーザーINPや実機の結果に読み替えません。採否と再現条件は[WEB_PLATFORM_PERFORMANCE.md](WEB_PLATFORM_PERFORMANCE.md)に記録します。
 
@@ -290,7 +290,7 @@ mergeChat(newChat)
 
 ### 5.3 初期読み込みフロー
 
-通常・Chanariの入室フォームはSSG時点で送信ボタンをdisabledにし、入力欄は編集可能に保ちます。`useEntrySubmission`は各フォームのhydration中にはfalse、クライアント描画ではtrueを返し、layout effectで取り込んだ先行入力と保存設定を反映してから送信を解禁します。submit handlerも未準備・pending・同一tickの二重送信を拒否します。追加のJavaScript有効化ヘルプは表示しません（2026-10-13のユーザー指定）。JSが使えない場合も部屋の静的説明と入力欄を表示し、送信不可の状態を維持します。
+通常・Chanari・専用2shotの入室フォームはSSG時点で送信ボタンをdisabledにし、入力欄は編集可能に保ちます。`useHydrated`（通常・Chanariは`useEntrySubmission`経由）は各フォームのhydration中にはfalse、クライアント描画ではtrueを返し、layout effectで取り込んだ先行入力と保存設定を反映してから送信を解禁します。submit handlerも未準備・pending・同一tickの二重送信を拒否します。追加のJavaScript有効化ヘルプは表示しません（2026-10-13のユーザー指定）。JSが使えない場合も部屋の静的説明と入力欄を表示し、送信不可の状態を維持します。
 
 ```
 ChatRoute マウント
@@ -689,7 +689,7 @@ jobs:
 
 ### 14.2 GitHub Pagesの静的MPA配信
 
-正規URLの164 SSGに加え、共有ルート規則で求めた既知別名（現在3件）へ移動先と同じSSG/headを生成します。別名はhydrate後にquery/hash/history.stateを保持して正規化し、JSなしでも部屋本文と正規入口リンクを配信します。未知URLは本文・実リンク・noindexのあるstatic 404.htmlをHTTP404で返し、トップへのSPA復元は行いません。専用2shot停止中は通常の部屋を維持します。
+正規URLの163 SSGに加え、共有ルート規則で求めた既知別名（現在4件）へ移動先と同じSSG/headを生成します。別名はhydrate後にquery/hash/history.stateを保持して正規化し、JSなしでも部屋本文と正規入口リンクを配信します。未知URLは本文・実リンク・noindexのあるstatic 404.htmlをHTTP404で返し、トップへのSPA復元は行いません。`/chanari/2shot/`は`/chat/2shot/`の別名です。
 
 配信の自動検証はtests/browser/fixtures/pages-server.jsでdirectory index、slash 301、static 404を再現します。Vite previewのfallback成功をPages確認に代用しません。公開後の実ホスト確認は別に記録します。
 
