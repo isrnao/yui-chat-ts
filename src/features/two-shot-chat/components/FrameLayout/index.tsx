@@ -25,6 +25,9 @@ const BORDER = 5;
  * 同じ HTML になる。動かした後も px ではなく割合で持つので、ウィンドウの高さが変わっても両方のペインが
  * 同じ比率で伸び縮みし、下のペインが潰れない。
  * 画面（入口 / 入室後）ごとに別のコンポーネントの中に置くので、画面が変わると比率も既定に戻る。
+ *
+ * 狭い画面では、境界を動かすまで（ts-frames-fit）上のペインを中身の高さに合わせる（styles/two-shot.css）。
+ * そのため動かす前の境界の位置は、割合からの計算ではなく実際の高さから求める。
  */
 export default function FrameLayout({
   initialTopPercent = 30,
@@ -46,8 +49,9 @@ export default function FrameLayout({
   bottomLabel: string;
 }) {
   const paneId = useId();
-  const [geometry, setGeometry] = useState({ height: 0, bar: BORDER });
+  const [geometry, setGeometry] = useState({ height: 0, bar: BORDER, top: 0 });
   const rootRef = useRef<HTMLElement>(null);
+  const topRef = useRef<HTMLElement>(null);
   // ドラッグを始めたときの上ペインの高さ（px）
   const dragStartTop = useRef(0);
   // 上ペインの割合（0〜1）。動かす前は null で、初期の割合で描く
@@ -56,23 +60,32 @@ export default function FrameLayout({
   const minimum = limits.available ? limits.min / limits.available : 0;
   const maximum = limits.available ? limits.max / limits.available : 1;
   const ratio = Math.max(minimum, Math.min(maximum, moved ?? initialTopPercent / 100));
+  const shownRatio =
+    moved === null && geometry.top > 0 && limits.available
+      ? geometry.top / limits.available
+      : ratio;
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    const topPane = topRef.current;
+    if (!root || !topPane) return;
     const measure = () =>
       setGeometry({
         height: root.clientHeight,
         bar: Number.parseFloat(getComputedStyle(root).getPropertyValue('--ts-border')) || BORDER,
+        top: topPane.offsetHeight,
       });
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(root);
+    observer.observe(topPane);
     return () => observer.disconnect();
   }, []);
 
   // 高さはイベントの中でだけ読む（レンダー中に ref を読まない）
   const available = () => (rootRef.current?.clientHeight ?? 0) - geometry.bar;
-  const currentTop = () => Math.floor(Math.max(available(), 0) * ratio);
+  const currentTop = () =>
+    (moved === null && topRef.current?.offsetHeight) ||
+    Math.floor(Math.max(available(), 0) * ratio);
   // 今の高さで両方のペインが MIN_PANE 以上になるように丸めてから、割合にして持つ
   const resize = (value: number) => {
     const total = available();
@@ -122,10 +135,10 @@ export default function FrameLayout({
   return (
     <TwoShotScope
       ref={rootRef}
-      className="ts-frames"
+      className={moved === null ? 'ts-frames ts-frames-fit' : 'ts-frames'}
       style={{ '--ts-top': ratio } as CSSProperties}
     >
-      <section id={paneId} className="ts-pane" aria-label={topLabel}>
+      <section ref={topRef} id={paneId} className="ts-pane" aria-label={topLabel}>
         {top}
       </section>
       <div
@@ -136,7 +149,7 @@ export default function FrameLayout({
         aria-controls={paneId}
         aria-valuemin={Math.round(minimum * 100)}
         aria-valuemax={Math.round(maximum * 100)}
-        aria-valuenow={Math.round(ratio * 100)}
+        aria-valuenow={Math.round(shownRatio * 100)}
         tabIndex={0}
         {...handlers}
         onKeyDown={onKeyDown}

@@ -69,6 +69,19 @@ describe('FrameLayout', () => {
     expect(separator).toHaveAttribute('aria-valuenow', '29');
   });
 
+  // 狭い画面では、動かすまで上のペインが中身の高さになる（CSS の ts-frames-fit）
+  it('動かす前は実際の高さから境界の位置を求め、動かしたら割合に切り替える', () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(320);
+    const separator = setup();
+    const frames = separator.parentElement!;
+    expect(frames).toHaveClass('ts-frames-fit');
+    expect(separator).toHaveAttribute('aria-valuenow', '40'); // 320 / 800
+
+    fireEvent.keyDown(separator, { key: 'ArrowDown' });
+    expect(frames).not.toHaveClass('ts-frames-fit');
+    expect(separator).toHaveAttribute('aria-valuenow', '41'); // (320 + 8) / 800
+  });
+
   it('ペインは 40px より小さくならない', () => {
     const separator = setup();
     for (let i = 0; i < 60; i++) fireEvent.keyDown(separator, { key: 'ArrowUp' });

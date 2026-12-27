@@ -23,6 +23,17 @@ const STATUS: Record<LobbyRow['status'], { label: string; color: string }> = {
   full: { label: '満室', color: colors.status.full },
 };
 
+const COLUMNS = [
+  { label: '部屋名', className: 'ts-cell-room' },
+  { label: '状態', className: 'ts-cell-status' },
+  { label: TWO_SHOT_CONFIG.sexName, className: 'ts-cell-sex' },
+  { label: TWO_SHOT_CONFIG.nameLabel, className: 'ts-cell-name' },
+  { label: 'プロフィール', className: 'ts-cell-profile' },
+];
+
+/** 値がないセル。広い画面では空のセルのまま、スマホの幅では詰める（styles/two-shot.css の「狭い画面」） */
+const cell = (name: string, filled: boolean) => (filled ? name : `${name} ts-blank`);
+
 /**
  * 1 部屋の行。旧お気楽チャットはプロフィールの下に小さい文字で接続元のホスト名を出していたが、個人情報なので
  * 出さない（2026-09-24 の決定）。行の高さを変えないよう、2 行目は空の小さい文字にする（空室の行と同じ形）。
@@ -31,17 +42,23 @@ function Row({ name, row }: { name: string; row: LobbyRow | null }) {
   const waiting = row?.status === 'waiting' ? row : null;
   const status = row === null ? null : STATUS[row.status];
   return (
-    <tr>
-      <td>{name}</td>
-      <td>
+    <tr role="row">
+      <td role="cell" className="ts-cell-room">
+        {name}
+      </td>
+      <td role="cell" className="ts-cell-status">
         {/* <CENTER><FONT color=…>空室</FONT></CENTER> */}
         <div className="ts-center">
           {status === null ? NBSP : <span style={{ color: status.color }}>{status.label}</span>}
         </div>
       </td>
-      <td className="ts-center">{waiting ? <SexLabel sex={waiting.sex} /> : NBSP}</td>
-      <td>{waiting?.name || NBSP}</td>
-      <td>
+      <td role="cell" className={`ts-center ${cell('ts-cell-sex', waiting !== null)}`}>
+        {waiting ? <SexLabel sex={waiting.sex} /> : NBSP}
+      </td>
+      <td role="cell" className={cell('ts-cell-name', waiting !== null)}>
+        {waiting?.name || NBSP}
+      </td>
+      <td role="cell" className={cell('ts-cell-profile', Boolean(waiting?.profile))}>
         {/* プロフィールは HTML として出していたので、文字参照は記号になる */}
         {(waiting && decodeCharRefs(waiting.profile)) || NBSP}
         {/* <BR><FONT size=-2>&nbsp;</FONT>。Quirks モードの行の高さに合わせて、小さい文字のブロックにする */}
@@ -87,7 +104,10 @@ function SafetyNotice({ reportHref }: { reportHref: string }) {
 
 /**
  * 待合室の空室状況。旧お気楽チャットのアーカイブ（2shot.php?action=List。research.md §8）と同じ構成にする。
- * 右の列は広告の枠（幅 200px）だった。広告は出さないが、表の位置を同じにするため空けておく。
+ * 右の列は広告の枠（幅 200px）だった。広告は出さないが、表の位置を同じにするため空けておく（狭い画面では詰める）。
+ *
+ * 一覧の表に role を書くのは、スマホの幅で display を変えて縦に積むため。display を変えると、表としての意味を
+ * 支援技術に伝えなくなるブラウザがある。
  */
 export default function RoomList({
   lobby,
@@ -141,28 +161,26 @@ export default function RoomList({
       <br />
       <SafetyNotice reportHref={reportHref} />
       <br />
-      <table className="ts-table-full">
+      <table className="ts-table-full ts-list-layout" role="presentation">
         <tbody>
           <tr>
             <td className="ts-center">
-              <table className="ts-pink ts-list" style={{ width: '700px', marginInline: 'auto' }}>
-                <tbody>
-                  <tr>
-                    {[
-                      '部屋名',
-                      '状態',
-                      TWO_SHOT_CONFIG.sexName,
-                      TWO_SHOT_CONFIG.nameLabel,
-                      'プロフィール',
-                    ].map((label) => (
-                      <th key={label}>{label}</th>
+              <table className="ts-pink ts-list" role="table">
+                <tbody role="rowgroup">
+                  <tr role="row">
+                    {COLUMNS.map(({ label, className }) => (
+                      <th key={label} role="columnheader" className={className}>
+                        {label}
+                      </th>
                     ))}
                   </tr>
                   {TWO_SHOT_CONFIG.rooms.map((room) =>
                     lobby.kind === 'error' ? (
-                      <tr key={room.id}>
-                        <td>{room.name}</td>
-                        <td colSpan={4} className="ts-center">
+                      <tr key={room.id} role="row">
+                        <td role="cell" className="ts-cell-room">
+                          {room.name}
+                        </td>
+                        <td role="cell" colSpan={4} className="ts-center ts-cell-status">
                           異常(2)
                         </td>
                       </tr>
@@ -177,7 +195,7 @@ export default function RoomList({
                 </tbody>
               </table>
             </td>
-            <td style={{ verticalAlign: 'top' }}>
+            <td className="ts-ad-space" style={{ verticalAlign: 'top' }}>
               <table style={{ width: '200px', borderSpacing: 0 }} aria-hidden="true">
                 <tbody>
                   <tr>

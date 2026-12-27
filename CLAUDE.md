@@ -224,7 +224,9 @@ deletes, `saveChat.ts` for inserts, `realtime.ts` for channels). Key details:
 Spec: `.kiro/specs/two-shot-chat/`. A private 1-on-1 chat that reproduces the original CGI's UI
 (frames, tables, quirks-mode spacing) in React. The lobby (entry form + room list) matches the archived
 old okiraku-chat `2shot.php` pixel for pixel (12 rooms `チャットルーム01`–`12`, pink tables, top frame fixed at
-245px with no border); the room screen keeps v5.0.1's layout and draggable border with the same colours. The room id `'2shot'` (`TWO_SHOT_ROOM_ID` in
+245px with no border); the room screen keeps v5.0.1's layout and draggable border with the same colours. That holds
+from 946px up; narrower screens are re-laid out by media queries in `styles/two-shot.css` so nothing scrolls sideways
+(Requirement 20). The room id `'2shot'` (`TWO_SHOT_ROOM_ID` in
 `rooms.ts`) keeps its metadata, top-page link and sitemap entry, but its page is **not** the normal
 chat room and its conversation is **never** written to `chats` (old public `2shot` rows are left as
 they are). `/chanari/2shot/` redirects to `/chat/2shot/`.

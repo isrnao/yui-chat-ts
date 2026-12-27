@@ -269,6 +269,12 @@ export const S2_保存値あり: Story = {
   ),
 };
 export const S3_一覧: Story = { render: () => <Lobby lobby={lobbyRows} /> };
+/** スマホの幅（requirements.md Requirement 20）。横スクロールが出ないことは tests/browser で確かめる */
+const PHONE = { chromatic: { viewports: [390] } };
+export const S3d_一覧_スマホ: Story = {
+  parameters: PHONE,
+  render: () => <Lobby lobby={lobbyRows} />,
+};
 export const S4_一覧_自動更新: Story = { render: () => <Lobby lobby={lobbyRows} auto /> };
 export const S3b_一覧_取得前: Story = { render: () => <Lobby lobby={{ kind: 'idle' }} /> };
 export const S3c_一覧_取得失敗: Story = { render: () => <Lobby lobby={{ kind: 'error' }} /> };
@@ -276,6 +282,10 @@ export const S5_管制者の入室: Story = {
   render: () => (
     <Room seat={0} me={{ name: '匿名', sex: 'M' }} bottom={{ log: view(ownerOnly, 0) }} />
   ),
+};
+export const S5b_管制者の入室_スマホ: Story = {
+  parameters: PHONE,
+  render: () => <Room seat={0} me={ALICE_ME} bottom={{ log: view(tenLines, 0) }} />,
 };
 export const S6_入室者の入室: Story = {
   render: () => <Room seat={1} me={HANAKO_ME} bottom={{ log: view(withGuest, 1) }} />,

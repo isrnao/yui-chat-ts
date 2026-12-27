@@ -120,10 +120,10 @@ export default function ChatForm({
         }}
       />
       {/* 原作は <table border=5 cellpadding=2 cellspacing=2>。罫線は待合室と同じピンクの実線にする */}
-      <table className="ts-pink ts-pink-compact">
+      <table className="ts-pink ts-pink-compact ts-chat-form" role="presentation">
         <tbody>
           <tr>
-            <td className="ts-center">
+            <td className="ts-center ts-cell-title">
               <strong>
                 《{roomName}》{'\u3000'}
               </strong>
@@ -160,7 +160,7 @@ export default function ChatForm({
             )}
           </tr>
           <tr>
-            <td className="ts-center">
+            <td className="ts-center ts-cell-say">
               <input
                 type="text"
                 name="Value"
@@ -180,7 +180,7 @@ export default function ChatForm({
               />{' '}
               <input type="submit" disabled={isPending} value="発言" form={formId} />
             </td>
-            <td className="ts-center" colSpan={3}>
+            <td className="ts-center ts-cell-auto" colSpan={3}>
               {NBSP}
               <fieldset className="ts-auto-options">
                 <legend>自動更新</legend>
