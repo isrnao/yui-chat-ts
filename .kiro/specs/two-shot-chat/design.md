@@ -1010,3 +1010,22 @@ D16 の E2 の本文と D18 の Guest 入室前ログの消去、Q3 / Q4 の承�
 自動更新radioはfieldset/legendを持ち、変更をchange、選択済みの再押下をclickで一回扱う。RoomScreenのbusy guardを維持してpendingをdisabled/aria-busyへ公開する。入力focusは初回だけとし、受信更新で編集位置を奪わない。IME確定を送信しない。名前30/プロフィール50コードポイントの従来UI上限を維持し、HTML maxlengthのUTF-16単位差は2倍の安全上限とcustom validityで補う。requiredは追加せず通知経路を維持する。
 
 FrameLayoutは245px固定待合室と20%可変部屋を維持する。バー厚を除いたclamp計算を通常画面と共有し、primary pointer/右button除外/rAF取消/Home/End/実寸ARIAを整備する。coarse pointerでバー24px、縦240px以下はscroll stackへ切り替える。専用all:revertは共通native dialogを除外し、focus/forced colorsを専用スコープで明示する。NoticePageは見出しへfocusし、RoomListは短いstatusだけを通知する。
+
+## 2026-12-27 スマホの幅への対応（Requirement 20）
+
+配置の切り替えは `styles/two-shot.css` の「狭い画面」のメディアクエリだけで行う。画面の幅を JS で読まないので、SSG の HTML は
+どの幅でも同じで、hydration の前から正しい配置になる。React の側で足すのは、CSS が目印にするクラス（`ts-cell-*` / `ts-blank`）だけ。
+
+- **945px**: 一覧（700px）と広告の枠（200px）が、余白と縦のスクロールバー込みで収まる幅（941px）より少し上。946px 以上は変更の
+  前後で 32 枚（Chromium / WebKit、4 画面、946・1024・1280・1440px）を画素で比べ、すべて一致した
+- **一覧**: 945px 以下で広告の枠を詰める。600px 以下では行を grid にして縦に積む。`display` を変えると表としての意味を伝えなくなる
+  ブラウザがあるので、`role` を明示する。WebKit は表の `max-width: 100%` を見ないので、上限の 700px は表の外側に付ける
+- **入力画面**: 表の行を flex にして折り返す。DOM の順序は変えない（フォーカスの順と見た目の順を揃える）
+- **FrameLayout**: 境界を動かすまで `ts-frames-fit` を付け、狭い画面では上のペインを `fit-content(50%)` にする。このとき高さは割合から
+  計算できないので、`aria-valuenow` とドラッグの始点は実際の高さから求める。広い画面では割合の計算と同じ値になる
+- 入力欄の文字は `App.css` の 16px の指定がそのまま効く（iOS がフォーカス時に拡大しない）
+- **部品の高さ**: タッチの端末ではボタンを 44px 以上にしているので、隣の入力欄と選択欄も 44px にそろえる（`pointer: coarse`）。
+  iOS の Safari は既定の見た目の選択欄を箱より低く描くため、背景と枠を指定して箱の高さで描かせる。Playwright の WebKit では
+  再現しないので、iOS のシミュレータ（iOS 27.0）で確かめた
+
+横スクロールが出ないことと、PC の配置が変わらないことは `tests/browser/two-shot-responsive.spec.ts` で確かめる。
