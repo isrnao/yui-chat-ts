@@ -47,11 +47,14 @@ async function enterRoom(page: Page) {
   await expect(page.getByText('無発言監視タイマ')).toBeVisible();
 }
 
-/** 横にスクロールできる要素（ページ全体・枠・上下のペイン）の、はみ出した幅 */
+/**
+ * 横にスクロールできる要素（ページ全体・枠・上下のペイン）の、はみ出した幅。スクロールバーが幅を取る環境
+ * （Linux の Chromium）では、App.css の scrollbar-gutter の分だけ <html> の中身が狭くなり、差が負になる
+ */
 const horizontalOverflow = (page: Page) =>
   page.evaluate(() =>
     [document.documentElement, ...document.querySelectorAll('.two-shot-scope, .ts-pane')].map(
-      (element) => element.scrollWidth - element.clientWidth
+      (element) => Math.max(0, element.scrollWidth - element.clientWidth)
     )
   );
 
