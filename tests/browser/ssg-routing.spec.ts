@@ -46,7 +46,7 @@ for (const marker of ['missing', 'wrong-route']) {
       'href',
       'https://www.okiraku.chat/chat/anime/'
     );
-    await expect(page).not.toHaveTitle('お気楽チャットTS - 無料で気軽に参加できる目的別チャット');
+    await expect(page).not.toHaveTitle('お気楽チャットTS - 登録不要のCGI風レトロチャットサイト');
     expect(errors).toEqual([]);
   });
 }
